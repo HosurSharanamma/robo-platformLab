@@ -1,0 +1,39 @@
+name: build-and-scan
+on: [push, pull_request]
+
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y devscripts debhelper lintian
+      - name: Build package
+        working-directory: robot-status
+        run: dpkg-buildpackage -us -uc -b
+      - name: Lint package
+        run: lintian --fail-on error *.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: "*.deb"
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t robot-status:${{ github.sha }} .
+      - name: Scan image (fail on fixable HIGH/CRITICAL)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy image --scanners vuln --exit-code 1 --ignore-unfixed
+          --severity HIGH,CRITICAL robot-status:${{ github.sha }}
+      - name: Create SBOM
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          anchore/syft robot-status:${{ github.sha }} -o cyclonedx-json > sbom.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json
