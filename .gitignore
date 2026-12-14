@@ -6,3 +6,5 @@ robot-status/debian/.debhelper/
 robot-status/debian/files
 robot-status/debian/*.substvars
 robot-status/debian/debhelper-build-stamp
+sbom.json
+Dockerfile.full
