@@ -8,3 +8,4 @@ robot-status/debian/*.substvars
 robot-status/debian/debhelper-build-stamp
 sbom.json
 Dockerfile.full
+robot-status/debian/*.debhelper
