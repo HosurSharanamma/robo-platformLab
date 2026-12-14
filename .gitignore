@@ -1,0 +1,8 @@
+*.deb
+*.buildinfo
+*.changes
+robot-status/debian/robot-status/
+robot-status/debian/.debhelper/
+robot-status/debian/files
+robot-status/debian/*.substvars
+robot-status/debian/debhelper-build-stamp
